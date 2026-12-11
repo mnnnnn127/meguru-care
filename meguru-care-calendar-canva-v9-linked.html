@@ -6132,18 +6132,20 @@ init();
 
 <!-- PATIENT MAIN -->
 <div id="s-patient" class="screen">
-<header class="hotel-header"><div class="hotel-brand">❧ めぐる訪問ケア</div><button class="hotel-menu-toggle" aria-label="お客様メニューを開く" aria-expanded="false" aria-controls="hotel-menu" onclick="toggleHotelMenu()">☰</button></header><nav id="hotel-menu" hidden aria-label="お客様メニュー"><a href="https://mnnnnn127.github.io/meguru-care/">ホームページを見る ↗</a><button onclick="closeHotelMenu();switchTabByName('mybook')">現在の予約確認</button><button onclick="closeHotelMenu();switchTabByName('history')">予約履歴</button><button onclick="closeHotelMenu();hotelProfile()">マイページ</button><button onclick="hotelLogout()">ログアウト</button></nav><div class="hotel-greeting"><h1 id="p-welcome">お客様</h1><p>いつもご利用ありがとうございます。</p><span id="p-id-sub" hidden></span></div>
+<header class="hotel-header"><div class="hotel-brand">❧ めぐる訪問ケア</div><button class="hotel-menu-toggle" aria-label="お客様メニューを開く" aria-expanded="false" aria-controls="hotel-menu" onclick="toggleHotelMenu()">☰</button></header><nav id="hotel-menu" hidden aria-label="お客様メニュー"><button onclick="closeHotelMenu();switchTabByName('mybook')">マイページ</button><button onclick="hotelLogout()">予約ページに戻る（トップ画面）</button><button onclick="hotelGoHomePage()">ホームページを見る ↗</button></nav><div class="hotel-greeting"><h1 id="p-welcome">お客様</h1><p>いつもご利用ありがとうございます。</p><span id="p-id-sub" hidden></span></div>
   <div id="p-banner" style="padding:8px 16px 0"></div>
   <div class="tab-bar" id="p-tabs">
     <div class="tab active" onclick="switchTab('p','mybook',this)">ホーム</div>
     <div class="tab" onclick="switchTab('p','reserve',this)">予約</div>
     <div class="tab" onclick="switchTab('p','history',this)">予約履歴</div>
     <div class="tab" onclick="switchTab('p','message',this)">メッセージ</div>
+    <div class="tab" onclick="switchTab('p','profile',this)">自分の情報</div>
   </div>
   <div class="pad pt-12" id="ptab-mybook"></div>
   <div id="ptab-reserve" style="display:none"></div>
   <div class="pad pt-12" id="ptab-history" style="display:none"></div>
   <div class="pad pt-12" id="ptab-message" style="display:none"></div>
+  <div class="pad pt-12" id="ptab-profile" style="display:none"></div>
 
 </div>
 
@@ -7966,7 +7968,7 @@ function showScreen(id){
   if(id==='s-top')topCalResetDisplay();
 }
 function switchTab(prefix,name,el){
-  const all=prefix==='p'?['mybook','reserve','history','message']:
+  const all=prefix==='p'?['mybook','reserve','history','message','profile']:
     ['notify','weektable','calendar','schedule','patients','booking','slots','holidays','leaves','logs','deadline','topedit','settings','actuals'];
   all.forEach(t=>{const e=document.getElementById(prefix+'tab-'+t);if(e)e.style.display='none';});
   const t=document.getElementById(prefix+'tab-'+name);if(t)t.style.display='block';
@@ -7981,6 +7983,7 @@ function switchTab(prefix,name,el){
   if(name==='reserve')renderReserve();
   if(name==='history')renderHistory();
   if(name==='message')renderPatientMessageTab();
+  if(name==='profile')renderMyProfile();
   if(name==='notify'){renderTodaySchedule();renderNotifications();}
   if(name==='weektable')renderWeekTable();
   if(name==='calendar')renderCal();
@@ -9067,7 +9070,7 @@ function enterCustomerScreen(id){
   renderPatientReminder(id);renderBanner();renderMyBook();renderReserve();renderHistory();
   showScreen('s-patient');
   document.getElementById('p-tabs').querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===0));
-  ['mybook','reserve','history','message'].forEach((n,i)=>{const e=document.getElementById('ptab-'+n);if(e)e.style.display=i===0?'block':'none';});
+  ['mybook','reserve','history','message','profile'].forEach((n,i)=>{const e=document.getElementById('ptab-'+n);if(e)e.style.display=i===0?'block':'none';});
 }
 
 // ---- 新規お客様登録 ----
@@ -9340,11 +9343,12 @@ function renderMyBook(){
   const next=upcoming[0];
   let summary='<p class="hotel-no-booking">現在、予約はありません</p>';
   if(next){const d=parseLocalDate(next.date);summary=`<div class="hotel-date">${d.getMonth()+1}月${d.getDate()}日<span>（${DAY_NAMES[d.getDay()]}）</span></div><div class="hotel-time">${escapeHtml(next.time)}</div><div class="hotel-course">${escapeHtml(hotelCoursePrice(next.unit))}</div><button class="btn btn-danger btn-block" style="margin-top:12px" onclick="showCancelModal('${next.date}','${next.time}','${next.therapist}')">この予約をキャンセルする</button>`;}
-  el.innerHTML=`<section class="hotel-next"><h2>次回のご予約</h2>${summary}<span class="hotel-sprig" aria-hidden="true">❧</span></section><div class="hotel-actions"><button class="hotel-action primary" onclick="switchTabByName('reserve')">予約する <span>›</span></button><button class="hotel-action" onclick="switchTabByName('history')">▦　予約履歴 <span>›</span></button><button class="hotel-action" onclick="switchTabByName('message')">♧　メッセージ <span>›</span></button></div><details class="hotel-details" open><summary>現在の予約一覧・キャンセル・お知らせ</summary>${details}</details>`;
+  el.innerHTML=`<section class="hotel-next"><h2>次回のご予約</h2>${summary}<span class="hotel-sprig" aria-hidden="true">❧</span></section><div class="hotel-actions"><button class="hotel-action primary" onclick="switchTabByName('reserve')">予約する <span>›</span></button><button class="hotel-action" onclick="switchTabByName('history')">▦　予約履歴 <span>›</span></button><button class="hotel-action" onclick="switchTabByName('message')">♧　メッセージ <span>›</span></button><button class="hotel-action" onclick="switchTabByName('profile')">👤　自分の情報 <span>›</span></button></div><details class="hotel-details" open><summary>現在の予約一覧・キャンセル・お知らせ</summary>${details}</details>`;
 }
 function toggleHotelMenu(){const menu=document.getElementById('hotel-menu');menu.hidden=!menu.hidden;document.querySelector('.hotel-menu-toggle').setAttribute('aria-expanded',String(!menu.hidden));}
 function closeHotelMenu(){document.getElementById('hotel-menu').hidden=true;document.querySelector('.hotel-menu-toggle').setAttribute('aria-expanded','false');}
 function hotelLogout(){closeHotelMenu();setActor('system');currentPid=null;showScreen('s-top');}
+function hotelGoHomePage(){closeHotelMenu();setActor('system');currentPid=null;location.href='https://mnnnnn127.github.io/meguru-care/';}
 function hotelProfile(){closeHotelMenu();const p=patients[currentPid];if(!p)return;openModal(`<div class="modal-handle"></div><div class="modal-title">マイページ</div><p style="font-size:22px;margin:20px 0">${escapeHtml(p.name)}さま</p><p style="margin-bottom:24px">いつもご利用ありがとうございます。</p><button class="btn btn-primary btn-block" onclick="closeModal()">閉じる</button>`);}
 function renderBookingDetails(){
   const upcoming=getPatientUpcoming(currentPid);
@@ -9427,7 +9431,7 @@ function renderPatientMessageTab(){
 function switchTabByName(name){
   const tabBar=document.getElementById('p-tabs');
   const tabs=tabBar.querySelectorAll('.tab');
-  const nameMap={'mybook':0,'reserve':1,'history':2,'message':3};
+  const nameMap={'mybook':0,'reserve':1,'history':2,'message':3,'profile':4};
   const idx=nameMap[name];
   if(idx!==undefined) tabs[idx].click();
 }
@@ -9587,6 +9591,71 @@ function refreshVisiblePatientHistory(){
 }
 window.addEventListener('focus',refreshVisiblePatientHistory);
 document.addEventListener('visibilitychange',refreshVisiblePatientHistory);
+
+let myProfileExtra={};
+async function renderMyProfile(){
+  const el=document.getElementById('ptab-profile');if(!el||!currentPid)return;
+  const p=patients[currentPid];if(!p){el.innerHTML='<div class="empty">お客様情報が見つかりません</div>';return;}
+  const pid=currentPid;
+  el.innerHTML='<div style="font-size:14px;font-weight:600;margin-bottom:10px">自分の情報</div><p style="font-size:14px;color:#8E8E93">登録情報を読み込んでいます…</p>';
+  let phone='',address='',extra={},loadFailed=false;
+  try{
+    const {data,error}=await sb.from('rehab_customer_profiles').select('phone,address,extra').eq('patient_id',String(pid)).limit(1);
+    if(error)throw error;
+    const row=(data||[])[0]||{};
+    phone=row.phone||'';address=row.address||'';
+    try{extra=typeof row.extra==='string'?JSON.parse(row.extra||'{}'):(row.extra||{});}catch(e){extra={};}
+  }catch(e){
+    console.error('自分の情報の読込に失敗',e);loadFailed=true;
+  }
+  if(String(currentPid)!==String(pid))return;
+  myProfileExtra=extra;
+  const esc=v=>escapeHtml(v||'');
+  el.innerHTML=`<div style="font-size:14px;font-weight:600;margin-bottom:10px">自分の情報</div>
+  ${loadFailed?'<p style="font-size:13px;color:#B00020;margin-bottom:12px">電話番号・住所を読み込めませんでした。お名前・生年月日などは表示しています。</p>':''}
+  <div class="input-group"><label>お名前</label><input type="text" id="mp-name" value="${esc(p.name)}" maxlength="60"></div>
+  <div class="input-group"><label>フリガナ</label><input type="text" id="mp-kana" value="${esc(p.kana)}" maxlength="60"></div>
+  <div class="input-group"><label>電話番号</label><input type="tel" id="mp-phone" value="${esc(phone)}" maxlength="30"></div>
+  <div class="input-group"><label>住所</label><input type="text" id="mp-address" value="${esc(address)}" maxlength="200"></div>
+  <div class="input-group"><label>生年月日</label><input type="date" id="mp-dob" value="${esc(p.dob)}"></div>
+  <div class="input-group"><label>性別</label><select id="mp-gender"><option ${p.gender==='男'?'selected':''}>男</option><option ${p.gender==='女'?'selected':''}>女</option><option ${p.gender==='その他'?'selected':''}>その他</option></select></div>
+  <div class="input-group"><label>疾患名／ご希望のサービス</label><input type="text" id="mp-disease" value="${esc(p.disease)}" maxlength="1000"></div>
+  ${extraFieldsInputsHTML('mp',extra)}
+  <p id="mp-err" style="font-size:13px;color:#FF3B30;margin-bottom:8px;display:none"></p>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button class="btn btn-block" onclick="switchTabByName('mybook')">戻る</button>
+    <button class="btn btn-primary btn-block" id="mp-submit" onclick="saveMyProfile()">保存</button>
+  </div>
+  <p style="font-size:12px;color:#8E8E93;margin-top:12px;line-height:1.7">担当者・リハビリ期限・パスワードの変更は、管理者またはパスワード再設定からお願いします。</p>`;
+}
+async function saveMyProfile(){
+  const p=patients[currentPid];if(!p)return;
+  const errEl=document.getElementById('mp-err');
+  const showErr=m=>{if(errEl){errEl.textContent=m;errEl.style.display=m?'block':'none';}};
+  showErr('');
+  const name=sanitizeCustomerText(document.getElementById('mp-name').value,60);
+  const kana=sanitizeCustomerText(document.getElementById('mp-kana').value,60);
+  const phone=sanitizeCustomerText(document.getElementById('mp-phone').value,30);
+  const address=sanitizeCustomerText(document.getElementById('mp-address').value,200);
+  const dob=document.getElementById('mp-dob').value;
+  const gender=document.getElementById('mp-gender').value;
+  const disease=sanitizeCustomerText(document.getElementById('mp-disease').value,1000);
+  if(!name)return showErr('お名前を入力してください');
+  if(!kana)return showErr('フリガナを入力してください');
+  if(normPhone(phone).length<10)return showErr('電話番号を正しく入力してください');
+  if(!dob)return showErr('生年月日を入力してください');
+  if(!gender)return showErr('性別を選択してください');
+  const btn=document.getElementById('mp-submit');btn.disabled=true;btn.textContent='保存中...';
+  const updated={...p,name,kana,dob,gender,disease,therapist:p.therapist,unassigned:p.unassigned,rehabStartDate:p.rehabStartDate,rehabBillingStartDate:p.rehabBillingStartDate,careInsurance:p.careInsurance,deadline:p.deadline,note:p.note};
+  const ok=await dbUpdatePatient(currentPid,updated);
+  if(!ok){btn.disabled=false;btn.textContent='保存';showToast('保存に失敗しました');return;}
+  Object.assign(p,updated);
+  const profOk=await saveCustomerProfile(currentPid,{phone,address,extra:collectExtraFromInputs('mp',myProfileExtra)});
+  document.getElementById('p-welcome').textContent=updated.name+'さま';
+  renderBanner();renderMyBook();renderMyProfile();
+  if(profOk)showToast('保存しました','#34C759');
+  else showToast('保存しました（電話番号・住所は保存できませんでした）','#FF9500');
+}
 
 function showCancelModal(date,time,therapist){
   const d=parseLocalDate(date);const m=d.getMonth()+1,day=d.getDate(),wd=DAY_NAMES[d.getDay()];
