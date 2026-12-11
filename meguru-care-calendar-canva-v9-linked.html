@@ -7979,6 +7979,7 @@ function switchTab(prefix,name,el){
   el.classList.add('active');
   if(name==='mybook')renderMyBook();
   if(name==='reserve')renderReserve();
+  if(name==='history')renderHistory();
   if(name==='message')renderPatientMessageTab();
   if(name==='notify'){renderTodaySchedule();renderNotifications();}
   if(name==='weektable')renderWeekTable();
@@ -9550,26 +9551,49 @@ async function renderResSlots(){
   wrap.innerHTML=html;wrap.style.display='block';
 }
 
-function renderHistory(){
-  const p=patients[currentPid];
-  const el=document.getElementById('ptab-history');
-  let html='<div style="font-size:14px;font-weight:600;margin-bottom:10px">予約履歴</div>';
-  p.history.forEach(h=>{
-    const d=parseLocalDate(h.date);const m=d.getMonth()+1,day=d.getDate(),wd=DAY_NAMES[d.getDay()];
-    html+=`<div class="card" style="display:flex;align-items:center;justify-content:space-between">
-      <span style="font-size:14px;font-weight:500">${m}月${day}日（${wd}）</span>
-      <span class="badge badge-ok">✓ 実施済</span>
-    </div>`;
-  });
-  if(!p.history.length)html+='<div class="empty">履歴がありません</div>';
-  el.innerHTML=html;
+let patientHistoryVersion=0;
+function renderPatientHistoryRows(rows){
+ const el=document.getElementById('ptab-history');if(!el)return;
+ const mine=rows.filter(r=>String(r.patient_id)===String(currentPid));
+ const reserved=mine.filter(r=>r.status==='reserved').sort((a,b)=>(a.booking_date+' '+a.time_slot).localeCompare(b.booking_date+' '+b.time_slot));
+ const done=mine.filter(r=>r.status==='done').sort((a,b)=>(b.booking_date+' '+b.time_slot).localeCompare(a.booking_date+' '+a.time_slot));
+ const row=(r,cancel)=>{const d=parseLocalDate(r.booking_date),time=normalizeTime(r.time_slot);const date=d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日　'+DAY_NAMES[d.getDay()]+'曜日';const args=JSON.stringify([r.booking_date,time,r.therapist]);return '<article class="patient-history-row"><div><div class="patient-history-date">'+escapeHtml(date)+'</div><div class="patient-history-time">'+escapeHtml(time)+'　'+bookingDurationMinutes(Number(r.unit||2))+'分</div></div>'+(cancel?'<button type="button" class="btn btn-danger patient-history-cancel" data-cancel-booking="'+escapeHtml(args)+'">キャンセル</button>':'<span class="patient-history-done">実施済</span>')+'</article>';};
+ el.innerHTML='<div class="patient-history-toolbar"><h2>予約履歴</h2><button type="button" class="btn btn-sm" onclick="renderHistory()">更新</button></div>'+(reserved.map(r=>row(r,true)).join('')||'<p class="patient-history-empty">現在、予約はありません。</p>')+'<h2 class="patient-done-title">実施歴</h2>'+(done.map(r=>row(r,false)).join('')||'<p class="patient-history-empty">実施歴はありません。</p>');
+ el.querySelectorAll('[data-cancel-booking]').forEach(button=>button.addEventListener('click',()=>{const [date,time,therapist]=JSON.parse(button.dataset.cancelBooking);showCancelModal(date,time,therapist);}));
 }
+async function renderHistory(){
+ const el=document.getElementById('ptab-history');if(!el||!currentPid)return;
+ const pid=currentPid,version=++patientHistoryVersion;
+ el.innerHTML='<p class="patient-history-empty" role="status">予約履歴・実施歴を読み込んでいます…</p>';
+ try{
+  const rows=[],size=500;
+  for(let offset=0;;offset+=size){
+   const {data,error}=await sb.from('rehab_bookings').select('id,booking_date,time_slot,therapist,patient_id,status,unit').eq('patient_id',pid).in('status',['reserved','done']).order('booking_date',{ascending:false}).order('time_slot',{ascending:false}).order('id',{ascending:false}).range(offset,offset+size-1);
+   if(error)throw error;
+   rows.push(...(data||[]));if((data||[]).length<size)break;
+  }
+  if(version!==patientHistoryVersion||String(currentPid)!==String(pid))return;
+  renderPatientHistoryRows(rows);
+ }catch(error){
+  if(version!==patientHistoryVersion||String(currentPid)!==String(pid))return;
+  console.error('予約履歴の読込に失敗',error);
+  el.innerHTML='<p class="patient-history-empty" role="alert">履歴を読み込めませんでした。通信環境をご確認ください。</p><button class="btn btn-block" onclick="renderHistory()">再読み込み</button>';
+ }
+}
+function refreshVisiblePatientHistory(){
+ if(document.visibilityState==='hidden')return;
+ const screen=document.getElementById('s-patient'),tab=document.getElementById('ptab-history');
+ if(currentPid&&screen?.classList.contains('active')&&tab?.style.display!=='none')renderHistory();
+}
+window.addEventListener('focus',refreshVisiblePatientHistory);
+document.addEventListener('visibilitychange',refreshVisiblePatientHistory);
 
 function showCancelModal(date,time,therapist){
   const d=parseLocalDate(date);const m=d.getMonth()+1,day=d.getDate(),wd=DAY_NAMES[d.getDay()];
   openModal(`<div class="modal-handle"></div>
     <div class="modal-title">⚠️ キャンセル確認</div>
     <p style="font-size:14px;color:#8E8E93;margin-bottom:14px">${m}月${day}日（${wd}） ${time}</p>
+    <p style="font-size:16px;font-weight:700;margin-bottom:14px">キャンセルでよろしいでしょうか？</p>
     <div class="input-group"><label>キャンセル理由</label>
       <select id="cr" onchange="document.getElementById('cr-other').style.display=this.value==='その他'?'block':'none';document.getElementById('cr-err').style.display='none'">
         <option value="">選択してください</option>
@@ -9581,7 +9605,7 @@ function showCancelModal(date,time,therapist){
     <p id="cr-err" style="font-size:13px;color:#FF3B30;margin-bottom:8px;display:none">キャンセル理由を選択してください</p>
     <div style="display:flex;gap:8px;margin-top:8px">
       <button class="btn btn-block" onclick="closeModal()">戻る</button>
-      <button class="btn btn-danger btn-block" id="cancel-submit" onclick="doCancel('${date}','${time}','${therapist}')">キャンセル確定</button>
+      <button class="btn btn-danger btn-block" id="cancel-submit" onclick="doCancel('${date}','${time}','${therapist}')">キャンセル</button>
     </div>`);
 }
 function showReserveModal(dayLabel,dateStr2,time,fullDate,therapist){
@@ -9609,12 +9633,12 @@ async function doCancel(date,time,therapist){
   const reasonText=reasonDetail?`その他（${reasonDetail}）`:reason;
   btn.disabled=true;btn.textContent='処理中...';
   const ok=await dbCancelSlot(date,therapist,time);
-  if(!ok){showToast('キャンセル処理に失敗しました');btn.disabled=false;btn.textContent='キャンセル確定';return;}
+  if(!ok){showToast('キャンセル処理に失敗しました');btn.disabled=false;btn.textContent='キャンセル';return;}
   const d=parseLocalDate(date);
   await dbAddPatientBookingNotification(currentPid,`${p.name}（${currentPid}）が ${d.getMonth()+1}/${d.getDate()} ${normalizeTime(time)} をキャンセル（理由：${reasonText}）`);
   // DBから最新データを再読み込み
   await reloadBookings();
-  closeModal();renderBanner();renderMyBook();renderReserve();
+  closeModal();renderBanner();renderMyBook();renderReserve();renderHistory();
   showToast('キャンセルしました');
 }
 
