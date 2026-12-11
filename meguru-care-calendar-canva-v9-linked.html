@@ -6623,7 +6623,7 @@ const TOMORROW=new Date(TODAY); TOMORROW.setDate(TOMORROW.getDate()+1);
 
 let ADMIN_PW="changeme"; // 初期パスワード（初回ログイン後に設定タブで変更）
 let clinicName="（医院名）リハビリ予約";
-let topSubtitleText="当日キャンセルは電話をお願いします。";
+let topSubtitleText="予約の変更・キャンセルはマイページからお願いします。";
 const TOP_NOTICE_DEFAULT="";
 let topNoticeText=TOP_NOTICE_DEFAULT; // トップ画面の注意書き（空なら非表示）
 let topHeadingText="リハビリ予約"; // トップ画面の見出し
@@ -8939,6 +8939,7 @@ async function pubDoBook(fullDate,time,dateStr2,dayLabel,unit){
   await reloadBookings();
   closeModal();renderPublicSlots();
   showToast(`${p.name} さんの予約を登録しました`,'#34C759');
+  openModal(`<div class="modal-handle"></div><div class="modal-title">✅ 予約が完了しました</div><p style="font-size:15px;line-height:1.8;margin-bottom:8px">${dateStr2} ${dayLabel} ${normTime}<br>${getStaffName(pubTherapist)} ／ ${bookingCourseLabel(unit)}</p><p style="font-size:13px;color:#636366;line-height:1.7;margin-bottom:14px">予約の確認・キャンセルはマイページからできます。</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn btn-primary btn-block" onclick="closeModal();enterCustomerScreen('${pid}')">マイページで確認・キャンセルする</button><button class="btn btn-block" onclick="closeModal()">閉じる</button></div>`);
 }
 
 // ---- PATIENT ----
@@ -9337,8 +9338,8 @@ function renderMyBook(){
   const upcoming=getPatientUpcoming(currentPid);
   const next=upcoming[0];
   let summary='<p class="hotel-no-booking">現在、予約はありません</p>';
-  if(next){const d=parseLocalDate(next.date);summary=`<div class="hotel-date">${d.getMonth()+1}月${d.getDate()}日<span>（${DAY_NAMES[d.getDay()]}）</span></div><div class="hotel-time">${escapeHtml(next.time)}</div><div class="hotel-course">${escapeHtml(hotelCoursePrice(next.unit))}</div>`;}
-  el.innerHTML=`<section class="hotel-next"><h2>次回のご予約</h2>${summary}<span class="hotel-sprig" aria-hidden="true">❧</span></section><div class="hotel-actions"><button class="hotel-action primary" onclick="switchTabByName('reserve')">予約する <span>›</span></button><button class="hotel-action" onclick="switchTabByName('history')">▦　予約履歴 <span>›</span></button><button class="hotel-action" onclick="switchTabByName('message')">♧　メッセージ <span>›</span></button></div><details class="hotel-details"><summary>現在の予約一覧・キャンセル・お知らせ</summary>${details}</details>`;
+  if(next){const d=parseLocalDate(next.date);summary=`<div class="hotel-date">${d.getMonth()+1}月${d.getDate()}日<span>（${DAY_NAMES[d.getDay()]}）</span></div><div class="hotel-time">${escapeHtml(next.time)}</div><div class="hotel-course">${escapeHtml(hotelCoursePrice(next.unit))}</div><button class="btn btn-danger btn-block" style="margin-top:12px" onclick="showCancelModal('${next.date}','${next.time}','${next.therapist}')">この予約をキャンセルする</button>`;}
+  el.innerHTML=`<section class="hotel-next"><h2>次回のご予約</h2>${summary}<span class="hotel-sprig" aria-hidden="true">❧</span></section><div class="hotel-actions"><button class="hotel-action primary" onclick="switchTabByName('reserve')">予約する <span>›</span></button><button class="hotel-action" onclick="switchTabByName('history')">▦　予約履歴 <span>›</span></button><button class="hotel-action" onclick="switchTabByName('message')">♧　メッセージ <span>›</span></button></div><details class="hotel-details" open><summary>現在の予約一覧・キャンセル・お知らせ</summary>${details}</details>`;
 }
 function toggleHotelMenu(){const menu=document.getElementById('hotel-menu');menu.hidden=!menu.hidden;document.querySelector('.hotel-menu-toggle').setAttribute('aria-expanded',String(!menu.hidden));}
 function closeHotelMenu(){document.getElementById('hotel-menu').hidden=true;document.querySelector('.hotel-menu-toggle').setAttribute('aria-expanded','false');}
@@ -10854,7 +10855,7 @@ function renderTopSubtitle(){
   const el=document.getElementById('top-nav-sub');
   if(!el)return;
   const telHref=clinicPhone?clinicPhone.replace(/[^0-9+]/g,''):'';
-  el.innerHTML=`⚠️ ${topSubtitleText||'当日キャンセルは電話をお願いします。'}${clinicPhone?`<br><a href="tel:${telHref}" style="color:#007AFF;text-decoration:none;font-weight:600">TEL.${clinicPhone}</a>`:''}`;
+  el.innerHTML=`⚠️ ${topSubtitleText||'予約の変更・キャンセルはマイページからお願いします。'}${clinicPhone?`<br><a href="tel:${telHref}" style="color:#007AFF;text-decoration:none;font-weight:600">TEL.${clinicPhone}</a>`:''}`;
 }
 function populateClinicSettingsInputs(){
   const nameEl=document.getElementById('cn-name');
