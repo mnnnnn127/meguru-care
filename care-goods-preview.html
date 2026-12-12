@@ -117,6 +117,17 @@ footer>a[data-admin-entry]{display:inline-flex;align-items:center;min-height:44p
 .mc-detail p,.mc-detail li{font-size:13px;line-height:1.9}
 .mc-detail ul{padding-left:20px;margin:6px 0}
 .mc-detail img{width:100%;max-height:320px;object-fit:contain}
+.mc-arch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.mc-arch-card{background:#F4F7FB;border:1px solid #E3E9F2;border-radius:12px;padding:12px 8px;text-align:center}
+.mc-arch-card svg{width:100%;height:auto}
+.mc-arch-level{font-weight:700;color:#2B3A8F;font-size:13px;margin-top:2px}
+.mc-arch-name{font-weight:700;color:#1B9AAA;font-size:14px;margin-top:8px;line-height:1.5}
+.mc-arch-desc{font-size:11px;line-height:1.7;color:#33415C;margin-top:4px}
+.mc-size-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:12px;text-align:center}
+.mc-size-table th,.mc-size-table td{border:1px solid #9DBE7A;padding:8px 2px}
+.mc-size-table th{background:#E4F0D2;color:#4C7A1F}
+.mc-size-table td{background:#fff}
+@media(max-width:560px){.mc-arch-name{font-size:12px}.mc-size-table{font-size:10px}}
 .mc-buybar{display:none}
 @media(max-width:860px){
 .mc-layout{grid-template-columns:1fr}
@@ -325,6 +336,7 @@ function mcDetail(){
     +'<ul><li>長時間歩く・立つことが多い方</li><li>ウォーキングやランニング、スポーツをする方</li><li>足裏やかかとの負担、疲れやすさが気になる方</li><li>普段の靴の履き心地を良くしたい方</li></ul>'
     +'<h2>まずは自分のアーチをチェック</h2>'
     +'<p>インソール選びの第一歩は、自分の土踏まず（アーチ）の高さを知ることです。自宅で簡単にできるのが「足跡チェック」です。</p>'
+    +"<div class='mc-arch'><div class='mc-arch-card'><svg viewBox='0 0 120 92' role='img'><path d='M12 68 Q10 56 26 51 Q50 43 66 29 Q80 17 86 6 L99 6 Q97 28 101 46 Q104 60 102 70 L80 70 Q62 62 46 68 Q26 74 12 68 Z' fill='none' stroke='#222' stroke-width='3' stroke-linejoin='round'/><path d='M22 82 L92 82' fill='none' stroke='#1B9AAA' stroke-width='4' stroke-linecap='round'/></svg><div class='mc-arch-level'>低い</div><div class='mc-arch-name'>フラット型</div><div class='mc-arch-desc'>土踏まずが平らになっているタイプ。「偏平足」と呼ばれる形</div></div><div class='mc-arch-card'><svg viewBox='0 0 120 92' role='img'><path d='M12 68 Q10 56 26 51 Q50 43 66 29 Q80 17 86 6 L99 6 Q97 28 101 46 Q104 60 102 70 L80 70 Q62 62 46 68 Q26 74 12 68 Z' fill='none' stroke='#222' stroke-width='3' stroke-linejoin='round'/><path d='M22 84 Q57 68 92 84' fill='none' stroke='#1B9AAA' stroke-width='4' stroke-linecap='round'/></svg><div class='mc-arch-level'>普通</div><div class='mc-arch-name'>ナチュラルアーチ型</div><div class='mc-arch-desc'>ハイアーチ型とフラット型の中間。正常足と呼ばれる形</div></div><div class='mc-arch-card'><svg viewBox='0 0 120 92' role='img'><path d='M12 68 Q10 56 26 51 Q50 43 66 29 Q80 17 86 6 L99 6 Q97 28 101 46 Q104 60 102 70 L80 70 Q62 62 46 68 Q26 74 12 68 Z' fill='none' stroke='#222' stroke-width='3' stroke-linejoin='round'/><path d='M22 86 Q57 58 92 86' fill='none' stroke='#1B9AAA' stroke-width='4' stroke-linecap='round'/></svg><div class='mc-arch-level'>高い</div><div class='mc-arch-name'>ハイアーチ型</div><div class='mc-arch-desc'>土踏まずが上の方向に急なカーブとなっているタイプ</div></div></div>"
     +'<ul><li>足の裏を水で濡らし、乾いた紙の上に立って足跡を付けます（左右両方）。</li>'
     +'<li>土踏まずが半分ほど付いていれば<b>標準アーチ</b>、ほとんど付いていなければ<b>ハイアーチ</b>、足裏全体がべったり付いていれば<b>ローアーチ（扁平足ぎみ）</b>の目安です。</li>'
     +'<li>アーチが低いと足が内側に倒れ込みやすく、高いと衝撃がかかとや母指球に集中しやすい傾向があります。</li></ul>'
@@ -334,6 +346,7 @@ function mcDetail(){
     +'<li><b>かかとの大きさ（幅）</b>を合わせる。かかとがヒールカップに収まることが大切です。</li>'
     +'<li><b>母指球の位置</b>をインソールの形状に合わせる。長さだけで選ばず、足の形に合っているか確認しましょう。</li>'
     +'<li>つま先部分はカットして靴に合わせて調整できます（トリムフィット）。</li></ul>'
+    +"<table class='mc-size-table'><tr><th>SUPERFEET<br>サイズ</th><th>ジュニア</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr><tr><th>日本サイズ</th><td>17.5<br>〜19.0</td><td>19.5<br>〜21</td><td>21.5<br>〜23</td><td>23.5<br>〜25</td><td>25.5<br>〜27</td><td>27.5<br>〜29</td><td>29.5<br>〜30</td></tr></table><p class='mc-note'>※シューズではなく、足の長さで選びましょう。<br>※製品により、サイズの取り扱いが異なりますのでご注意ください。</p>"
     +'<p><a href="https://superfeet-jp.com/pages/sizing" target="_blank" rel="noopener">公式サイトのサイズ選びを見る ↗</a></p>'
     +'<h2>スポーツ・登山など、高度な運動をする方へ</h2>'
     +'<p>スポーツや登山などより高度な運動を行う方は公式ページでチェックできます！用途やアーチタイプに合ったモデルを、公式のインソールファインダーで探せます。</p>'
