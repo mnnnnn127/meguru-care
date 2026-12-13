@@ -409,18 +409,16 @@ care=function(){mcGenre='すべて';mcRegion='すべて';mcRender();};
 var mcOrigDetail2=detail;
 detail=function(id){
   mcOrigDetail2(id);
+  if(id==='twist'||id==='ball'){var buy=document.querySelector('.buy');if(buy)buy.remove();}
   if(id!=='ball')return;
-  if(document.querySelector('.mc-ball-goods'))return;
-  var sec=document.createElement('section');
-  sec.className='panel mc-ball-goods';
-  sec.innerHTML='<span class="eyebrow">CHOOSE YOUR GOODS</span><h2>姿勢を意識する道具を、確かめる。</h2>'
-    +'<div class="mc-grid">'+MB6_ITEMS.map(mcCard).join('')+'</div>'
+  var panel=document.querySelector('.training-story + .panel');
+  if(!panel||panel.querySelector('.mc-grid'))return;
+  var detailEl=panel.querySelector('.detail');
+  var html='<div class="mc-grid">'+MB6_ITEMS.map(mcCard).join('')+'</div>'
     +'<p class="mc-note">※価格・レビューは2026年12月13日時点のものです。最新価格は商品ページでご確認ください。<br>'
     +'※感じ方には個人差があります。痛みがある場合は使用を中止し、医療機関へご相談ください。<br>'
     +'※本ページはアフィリエイト広告を利用しています。</p>';
-  var anchor=document.querySelector('.training-story + .panel')||document.querySelector('.training-story');
-  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(sec,anchor.nextSibling);
-  else app.appendChild(sec);
+  if(detailEl)detailEl.outerHTML=html;else panel.insertAdjacentHTML('beforeend',html);
 };
 
 var mcOrigDetail=(typeof detail==='function')?detail:null;
